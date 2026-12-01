@@ -13,9 +13,9 @@ Unzip, open the enclosing folder, and copy WIDGETS/F3FV15T3 and SOUNDS to the SD
 Descomprimir, copiar WIDGETS/F3FV15T3 y SOUNDS a la raíz de la SD y seleccionar F3FV15T3. Abrir con SF suelto. Mantener la versión de RadioMaster para comparar. Esta rama es independiente: no modifica main ni la TEST10 de referencia.
 
 ## Firmware workaround
-The radio displayed EQ true for the test 0.5 == 0. EdgeTX documented this float/integer equality bug in [fix #7611](https://github.com/EdgeTX/edgetx/pull/7611). Positive stick fractions were mistaken for zero by the neutral check, while negative inputs worked. T3 uses ordering comparisons for the neutral check. CA and CE show the calculated responses; EQ is the diagnostic comparison. No firmware flashing is needed for this script workaround; other firmware bugs are outside its scope.
+The radio displayed EQ true for the test 0.5 == 0. EdgeTX documented this float/integer equality bug in [fix #7611](https://github.com/EdgeTX/edgetx/pull/7611). Positive stick fractions were mistaken for zero by the neutral check, while negative inputs worked. T3 uses ordering comparisons for the neutral check. The CA/CE/EQ and A/E/R on-screen diagnostics were removed after validation; FPS and flight/task information remain. No firmware flashing is needed for this script workaround; other firmware bugs are outside its scope.
 
-La T3 evita esa comparación defectuosa. No cambia ganancias ni física de TEST10. Se mantiene el archivo T3 exacto probado por el usuario.
+La T3 evita esa comparación defectuosa. No cambia ganancias ni física de TEST10. Tras la validación se han retirado únicamente las líneas de diagnóstico de pantalla; se mantiene la lógica de vuelo y de SF probada. Para actualizar desde T3, sustituir solo WIDGETS/F3FV15T3/main.lua y reiniciar el widget; no hace falta copiar sonidos.
 
 ## Credits
 Pocket_f3f — guilleclos-pixel. MIT; see LICENSE. Flyby audio: see AUDIO_LICENSE.md.
