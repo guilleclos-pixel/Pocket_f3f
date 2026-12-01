@@ -442,8 +442,7 @@ local function refresh(s,event,touch)
   s.fps=math.floor(s.frames*100/(t-s.timer)+.5);s.timer=t;s.frames=0
  end
  lcd.drawText(x+6,y+3,'F3F V15 SF T3',SMLSIZE+INK)
- lcd.drawText(x+6,y+20,'FPS '..s.fps..' A '..math.floor(ail*100)..' E '..math.floor(ele*100)..' R '..math.floor(rud*100)..(s.vertical and ' VERT' or ''),SMLSIZE+INK)
- lcd.drawText(x+6,y+65,'CA '..string.format('%+.2f',s.commandA or 0)..' CE '..string.format('%+.2f',s.commandE or 0)..' EQ '..tostring(0.5==0),SMLSIZE+INK)
+ lcd.drawText(x+6,y+20,'FPS '..s.fps..(s.vertical and ' VERT' or ''),SMLSIZE+INK)
  local f3fText
  if s.runEnd then
   f3fText=string.format('META 10/10  %.2fs',(s.runEnd-s.runStart)/100)
