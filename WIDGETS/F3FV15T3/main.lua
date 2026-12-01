@@ -30,6 +30,13 @@ local function rotate(v,axis,angle)
 end
 -- Experimental ridge wind: air-relative velocity is V; ground motion adds wind.
 local RIDGE_UP=8.0 -- m/s peak, deliberately tunable; not calibrated to a real site
+-- Same response curves, with sign and fractional-power calculation separated.
+local function controlCurve(v,exponent)
+ if not (v<0 or v>0) then return 0 end
+ local magnitude=math.exp(math.log(abs(v))*exponent)
+ if v<0 then return -magnitude end
+ return magnitude
+end
 local function create(zone,options)
  local resetRest=getValue('sf') -- create with the spring-loaded SF released
  return {zone=zone,last=getTime(),timer=getTime(),frames=0,fps=0,
@@ -91,8 +98,9 @@ local function refresh(s,event,touch)
  -- Crash freezes the aircraft until SF is pressed again.
  if not s.crashed then
   local speedExcess=lim((s.velocity-34)/41,0,1)
-  local rollFeel=ail==0 and 0 or (ail>0 and 1 or -1)*abs(ail)^0.62
-  local elevatorFeel=ele==0 and 0 or (ele>0 and 1 or -1)*abs(ele)^0.61
+  local rollFeel=controlCurve(ail,0.62)
+  local elevatorFeel=controlCurve(ele,0.61)
+  s.commandA=rollFeel;s.commandE=elevatorFeel
   local outer=lim((abs(ele)-0.48)/0.52,0,1)
   local lowSpeedControl=lim((s.velocity/22)^2,0.12,1)
   local elevatorRate=lowSpeedControl*1.54*elevatorFeel*(1+0.35*speedExcess)*(1+0.40*outer*outer*(3-2*outer))
@@ -433,8 +441,9 @@ local function refresh(s,event,touch)
  if t-s.timer>=100 then
   s.fps=math.floor(s.frames*100/(t-s.timer)+.5);s.timer=t;s.frames=0
  end
- lcd.drawText(x+6,y+3,'F3F 1.3 V15 SF',SMLSIZE+INK)
+ lcd.drawText(x+6,y+3,'F3F V15 SF T3',SMLSIZE+INK)
  lcd.drawText(x+6,y+20,'FPS '..s.fps..' A '..math.floor(ail*100)..' E '..math.floor(ele*100)..' R '..math.floor(rud*100)..(s.vertical and ' VERT' or ''),SMLSIZE+INK)
+ lcd.drawText(x+6,y+65,'CA '..string.format('%+.2f',s.commandA or 0)..' CE '..string.format('%+.2f',s.commandE or 0)..' EQ '..tostring(0.5==0),SMLSIZE+INK)
  local f3fText
  if s.runEnd then
   f3fText=string.format('META 10/10  %.2fs',(s.runEnd-s.runStart)/100)
@@ -455,4 +464,4 @@ local function refresh(s,event,touch)
   lcd.drawText(x+math.floor(w*.28),y+math.floor(h*.45),'IMPACTO - SF REINICIA',SMLSIZE+WHITE)
  end
 end
-return {name='F3FV15',options={},create=create,refresh=refresh}
+return {name='F3FV15T3',options={},create=create,refresh=refresh}
