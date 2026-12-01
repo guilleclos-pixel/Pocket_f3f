@@ -1,4 +1,4 @@
--- Pocket_f3f 1.3 Rudder TEST10 - continuous body axes; experimental flight core
+-- Pocket_f3f 1.3 V15 SF - continuous body axes; experimental flight core
 -- No RF functions, no model configuration changes.
 local sin,cos,sqrt,abs,pi=math.sin,math.cos,math.sqrt,math.abs,math.pi
 local function C(r,g,b) return lcd.RGB(r,g,b) end
@@ -31,8 +31,9 @@ end
 -- Experimental ridge wind: air-relative velocity is V; ground motion adds wind.
 local RIDGE_UP=8.0 -- m/s peak, deliberately tunable; not calibrated to a real site
 local function create(zone,options)
+ local resetRest=getValue('sf') -- create with the spring-loaded SF released
  return {zone=zone,last=getTime(),timer=getTime(),frames=0,fps=0,
- x=0,y=-18,z=33,heading=pi/2,bank=0,pitch=0,F={1,0,0},W={0,1,0},U={0,0,1},V={34,0,0},yawRate=0,lastTurn=0,pitchFall=false,vertical=false,velocity=34, lift=0,crashed=false,resetHeld=false,
+ x=0,y=-18,z=33,heading=pi/2,bank=0,pitch=0,F={1,0,0},W={0,1,0},U={0,0,1},V={34,0,0},yawRate=0,lastTurn=0,pitchFall=false,vertical=false,velocity=34, lift=0,crashed=false,resetHeld=false,resetRest=resetRest,
  launch=0, prepStart=getTime(),runStart=nil,runEnd=nil,entered=false,legs=0,nextBase=nil,baseLast=0,finishTone=false,lastCount=31,penalties=0,penLast=0,rearActive=false,lastSignal=0,lastWhistle=-600,pendingBaseTone=0,pendingBaseAt=0,voiceLaunch=false,voiceThirty=false,pendingRaceVoice=nil,pendingRaceVoiceAt=0}
 end
 local function triangle(a,b,c,col)
@@ -45,9 +46,10 @@ local function refresh(s,event,touch)
  rud=abs(rud)<=0.025 and 0 or (rud>0 and 1 or -1)*(abs(rud)-0.025)/0.975
  -- Invert directions requested from radio test; leave real radio model unchanged.
  local ail=-rawA;local ele=-rawE
- -- SH momentary switch: reset on positive transition, if present.
- local sh=getValue('sh')
- local held=type(sh)=='number' and sh>500
+ -- SF momentary switch: detect a press relative to the released launch position.
+ local sf=getValue('sf')
+ if type(s.resetRest)~='number' and type(sf)=='number' then s.resetRest=sf end
+ local held=type(sf)=='number' and type(s.resetRest)=='number' and abs(sf-s.resetRest)>500
  if held and not s.resetHeld then
   s.x=0;s.y=-18;s.z=33;s.heading=pi/2;s.bank=0;s.pitch=0
   s.F={1,0,0};s.W={0,1,0};s.U={0,0,1};s.V={34,0,0};s.yawRate=0;s.lastTurn=0;s.pitchFall=false;s.vertical=false
@@ -59,12 +61,12 @@ local function refresh(s,event,touch)
  -- 30-second prompt is delayed so it does not overlap the launch announcement.
  -- Once the run has started, pending preparation announcements are suppressed.
  if not s.voiceLaunch and not s.crashed and type(playFile)=='function' then
-  playFile('/SOUNDS/es/launch1.wav')
+  playFile('/SOUNDS/es/POCKETF3F/launch1.wav')
   s.voiceLaunch=true
  end
  if not s.voiceThirty and not s.entered and not s.runEnd and not s.crashed
      and t-s.prepStart>=145 and t-s.prepStart<900 and type(playFile)=='function' then
-  playFile('/SOUNDS/es/thirty.wav')
+  playFile('/SOUNDS/es/POCKETF3F/thirty.wav')
   s.voiceThirty=true
  end
  -- Acoustic preparation: one event per countdown second transition.
@@ -74,11 +76,11 @@ local function refresh(s,event,touch)
   if remaining<s.lastCount then
    if type(playTone)=='function' then
     if remaining==10 then
-      if type(playFile)=='function' then playFile('/SOUNDS/es/ten.wav')
+      if type(playFile)=='function' then playFile('/SOUNDS/es/POCKETF3F/ten.wav')
       else playTone(740,130,0,0) end
     elseif remaining>=1 and remaining<=5 then
       local word=({[5]='five',[4]='four',[3]='three',[2]='two',[1]='one'})[remaining]
-      if type(playFile)=='function' then playFile('/SOUNDS/es/'..word..'.wav')
+      if type(playFile)=='function' then playFile('/SOUNDS/es/POCKETF3F/'..word..'.wav')
       else playTone(1000,90,0,0) end
     elseif remaining==0 then playTone(1400,250,0,0) end
    end
@@ -86,7 +88,7 @@ local function refresh(s,event,touch)
   end
  end
  -- Continuous body controls with experimental energy/inertia integration.
- -- Crash freezes the aircraft until SH is pressed again.
+ -- Crash freezes the aircraft until SF is pressed again.
  if not s.crashed then
   local speedExcess=lim((s.velocity-34)/41,0,1)
   local rollFeel=ail==0 and 0 or (ail>0 and 1 or -1)*abs(ail)^0.62
@@ -251,7 +253,7 @@ local function refresh(s,event,touch)
    end
   end
   -- No automatic teleport at x=+/-220 m (or elsewhere).
-  -- Flying beyond base A/B for launch setup is permitted; SH resets explicitly.
+  -- Flying beyond base A/B for launch setup is permitted; SF resets explicitly.
  end
  if s.pendingBaseTone>0 and t>=s.pendingBaseAt and type(playTone)=='function' then
   playTone(s.pendingBaseTone,(s.pendingBaseTone==1350) and 350 or 110,0,PLAY_NOW or 0)
@@ -262,7 +264,7 @@ local function refresh(s,event,touch)
  if s.pendingRaceVoice and t>=s.pendingRaceVoiceAt
      and s.pendingBaseTone==0 and t-s.lastSignal>=45 then
   if type(playFile)=='function' then
-   playFile('/SOUNDS/es/'..s.pendingRaceVoice..'.wav')
+   playFile('/SOUNDS/es/POCKETF3F/'..s.pendingRaceVoice..'.wav')
   end
   s.pendingRaceVoice=nil
  end
@@ -431,7 +433,7 @@ local function refresh(s,event,touch)
  if t-s.timer>=100 then
   s.fps=math.floor(s.frames*100/(t-s.timer)+.5);s.timer=t;s.frames=0
  end
- lcd.drawText(x+6,y+3,'F3F 1.3 RUD TEST10',SMLSIZE+INK)
+ lcd.drawText(x+6,y+3,'F3F 1.3 V15 SF',SMLSIZE+INK)
  lcd.drawText(x+6,y+20,'FPS '..s.fps..' A '..math.floor(ail*100)..' E '..math.floor(ele*100)..' R '..math.floor(rud*100)..(s.vertical and ' VERT' or ''),SMLSIZE+INK)
  local f3fText
  if s.runEnd then
@@ -447,10 +449,10 @@ local function refresh(s,event,touch)
  end
  lcd.drawText(x+6,y+35,f3fText,SMLSIZE+INK)
  if s.penalties>0 then lcd.drawText(x+6,y+50,'AVISOS TRASEROS '..s.penalties,SMLSIZE+INK) end
- lcd.drawText(x+6,y+h-21,'V '..math.floor(s.velocity*3.6+.5)..'km/h H '..math.floor(s.z)..'m L '..string.format('%.1f',s.lift)..' SH',SMLSIZE+INK)
+ lcd.drawText(x+6,y+h-21,'V '..math.floor(s.velocity*3.6+.5)..'km/h H '..math.floor(s.z)..'m L '..string.format('%.1f',s.lift)..' SF',SMLSIZE+INK)
  if s.crashed then
   lcd.drawFilledRectangle(x+math.floor(w*.25),y+math.floor(h*.43),math.floor(w*.50),36,INK)
-  lcd.drawText(x+math.floor(w*.28),y+math.floor(h*.45),'IMPACTO - SH REINICIA',SMLSIZE+WHITE)
+  lcd.drawText(x+math.floor(w*.28),y+math.floor(h*.45),'IMPACTO - SF REINICIA',SMLSIZE+WHITE)
  end
 end
-return {name='F3FRUD10',options={},create=create,refresh=refresh}
+return {name='F3FV15',options={},create=create,refresh=refresh}
