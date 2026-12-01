@@ -1,9 +1,9 @@
 # Pocket_f3f 1.3 — HelloRadio V15 / SF (T3)
 
 ## Estado / Status
-El usuario confirma el 1 de diciembre de 2026 que SF funciona y que, con T3, alabeo y profundidad responden bien en ambos sentidos en su HelloRadio V15. Firmware comunicado: pre-2.12.2 selfbuild (91ced152). Es una validación de manejo por el usuario, no una certificación de todas las funciones o versiones de firmware. Audio, manga completa y rendimiento no se han vuelto a confirmar en esta sesión.
+El usuario confirma el 1 de diciembre de 2026 que SF funciona y que, con T3, alabeo y profundidad responden bien en ambos sentidos en su HelloRadio V15. Firmware comunicado: pre-2.12.2 selfbuild (91ced152). Tras comprobar voces, fluidez y una manga completa, el usuario confirma que todo funciona bien. Versión operativa según sus pruebas en esta emisora y firmware; no constituye una certificación para todas las versiones de firmware.
 
-User-tested controls and SF reset on a HelloRadio V15, reported firmware pre-2.12.2 selfbuild (91ced152). Full-race/audio/performance validation on this radio is not yet documented.
+User-tested controls and SF reset on a HelloRadio V15, reported firmware pre-2.12.2 selfbuild (91ced152). The user subsequently confirmed successful voice, smoothness and full-race checks. Operational on this user's tested radio/firmware; other firmware versions are not certified.
 
 ## Descarga / Download
 [Download installable ZIP](https://github.com/guilleclos-pixel/Pocket_f3f/archive/refs/heads/v15-sf.zip)
